@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استوديو تلاوة القرآن الكريم الاحترافي</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark: #071712;
+  --card-bg: #0f2920;
+  --border-gold: #d4af37;
+  --gold-light: #f7dc6f;
+  --green-accent: #1e8449;
+  --text-light: #ecf0f1;
+}
+* { box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+body { margin: 0; background: var(--bg-dark); color: var(--text-light); min-height: 100vh; padding-bottom: 40px; }
+.container { max-width: 900px; margin: 0 auto; padding: 15px; }
+
+/* شاشة القفل برقم سري */
+#lockScreen {
+  position: fixed; inset: 0; background: rgba(4, 13, 10, 0.98);
+  z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.lock-box {
+  background: var(--card-bg); border: 2px solid var(--border-gold);
+  border-radius: 16px; padding: 30px; max-width: 420px; width: 100%;
+  text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+.lock-box h2 { color: var(--gold-light); margin: 0 0 10px; font-size: 24px; }
+.lock-box p { color: #a9dfbf; font-size: 14px; margin-bottom: 20px; }
+.lock-input {
+  width: 100%; padding: 14px; font-size: 20px; text-align: center;
+  border-radius: 10px; border: 2px solid var(--border-gold);
+  background: #071712; color: #fff; letter-spacing: 4px; margin-bottom: 15px;
+}
+
+/* نافذة تغيير الرقم السري */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  z-index: 10000; display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-box {
+  background: var(--card-bg); border: 2px solid var(--border-gold);
+  border-radius: 14px; padding: 25px; max-width: 400px; width: 100%; text-align: center;
+}
+
+header {
+  background: linear-gradient(135deg, #0b2e23, #185a43);
+  padding: 20px;
+  border-radius: 16px;
+  border: 2px solid var(--border-gold);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+  margin-bottom: 18px;
+}
+.header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+header h1 { margin: 0; color: var(--gold-light); font-size: 24px; }
+header p { margin: 8px 0 0; color: #a9dfbf; font-size: 14px; }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid #245c47;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+.card h3 {
+  margin: 0 0 14px;
+  color: var(--gold-light);
+  font-size: 19px;
+  border-bottom: 1px solid #245c47;
+  padding-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* المصحف */
+.quran-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+.quran-controls select { flex: 2; min-width: 180px; }
+.quran-btn {
+  background: #174233; color: var(--gold-light); border: 1px solid var(--border-gold);
+  padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px;
+}
+.quran-btn:hover { background: var(--border-gold); color: #000; }
+#quranBox {
+  background: #fdfaf2; color: #1c1c1c; border: 3px double #b7950b; border-radius: 12px;
+  padding: 20px; max-height: 290px; overflow-y: auto; font-family: 'Amiri', serif;
+  font-size: 26px; line-height: 2.2; text-align: justify; direction: rtl;
+}
+.bismillah { text-align: center; font-weight: bold; color: #0e6251; margin-bottom: 12px; font-family: 'Amiri', serif; font-size: 28px; }
+.ayah-num { color: #b7950b; font-weight: bold; padding: 0 5px; font-family: 'Amiri', serif; }
+
+/* الأزرار */
+.btn {
+  border: none; border-radius: 10px; padding: 12px 16px;
+  font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn:active { transform: scale(0.97); }
+.btn-red { background: #c0392b; color: #fff; }
+.btn-green { background: #27ae60; color: #fff; }
+.btn-gold { background: linear-gradient(135deg, #d4af37, #f39c12); color: #000; }
+.btn-blue { background: #2980b9; color: #fff; }
+.btn-gray { background: #2c3e50; color: #fff; border: 1px solid #4a6580; }
+.btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 8px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.row .btn { flex: 1; min-width: 120px; }
+
+#timer { font-size: 34px; text-align: center; font-weight: bold; color: var(--gold-light); margin: 8px 0; font-family: monospace; }
+#status {
+  text-align: center; background: #071712; color: #82e0aa;
+  padding: 10px; border-radius: 8px; margin: 10px 0; font-size: 15px; border: 1px solid #1e523e;
+}
+canvas { width: 100%; height: 95px; background: #040d0a; border-radius: 10px; border: 1px solid #245c47; display: block; }
+
+/* مشغل الصوت */
+.player-box { background: #081c15; border: 1px solid var(--border-gold); border-radius: 12px; padding: 15px; margin: 12px 0; }
+.time-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--gold-light); font-family: monospace; margin-bottom: 5px; }
+#seekBar { width: 100%; accent-color: var(--border-gold); height: 10px; cursor: pointer; margin-bottom: 12px; }
+.transport-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.transport-btns .btn { flex: 1; min-width: 90px; padding: 10px; font-size: 15px; }
+
+/* المؤثرات */
+.sliders-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.slider-item { background: #091d16; padding: 10px 14px; border-radius: 10px; border: 1px solid #1b4b39; }
+.slider-item label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; color: #d1f2eb; }
+input[type=range] { width: 100%; accent-color: var(--border-gold); cursor: pointer; }
+input[type=text], input[type=number], input[type=password], select {
+  width: 100%; padding: 10px 12px; border-radius: 8px;
+  border: 1px solid #2a6b53; background: #071712; color: #fff; font-size: 15px;
+}
+.preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.preset-btn {
+  flex: 1; min-width: 130px; background: #143d2f; color: var(--gold-light);
+  border: 1px solid var(--border-gold); border-radius: 8px; padding: 10px;
+  cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s;
+}
+.preset-btn:hover, .preset-btn.active { background: var(--border-gold); color: #000; }
+
+.val { color: var(--gold-light); font-weight: bold; }
+.rec-item { background: #071712; border: 1px solid var(--border-gold); border-radius: 10px; padding: 14px; margin: 10px 0; }
+.rec-item audio { width: 100%; margin: 10px 0; }
+.download-link {
+  display: inline-block; background: var(--border-gold); color: #000;
+  padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<!-- شاشة القفل التلقائي -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <h2>🔒 استوديو تلاوة القرآن الكريم</h2>
+    <p>الموقع محمي برقم سري، أدخل الرمز للمتابعة:</p>
+    <input type="password" id="pinInput" class="lock-input" placeholder="••••" maxlength="12" autofocus>
+    <button class="btn btn-gold" style="width:100%; padding:14px; font-size:18px;" onclick="unlockSite()">🔓 دخول للموقع</button>
+    <div id="lockError" style="color:#e74c3c; margin-top:12px; font-weight:bold; font-size:14px;"></div>
+    <small style="color:#88b09a; display:block; margin-top:14px;">(الرقم الافتراضي لأول مرة: 1234)</small>
+  </div>
+</div>
+
+<!-- نافذة تغيير الرقم السري -->
+<div id="changePassModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3 style="color:var(--gold-light); margin-top:0;">🔑 تغيير الرقم السري</h3>
+    <label style="display:block; text-align:right; font-size:13px; margin:8px 0 4px;">الرقم السري الحالي:</label>
+    <input type="password" id="oldPinInput" placeholder="أدخل الرقم الحالي">
+    
+    <label style="display:block; text-align:right; font-size:13px; margin:12px 0 4px;">الرقم السري الجديد:</label>
+    <input type="password" id="newPinInput" placeholder="أدخل الرقم الجديد">
+    
+    <div id="changePassMsg" style="margin:10px 0; font-size:14px; font-weight:bold;"></div>
+    
+    <div class="row" style="margin-top:15px;">
+      <button class="btn btn-gold" onclick="saveNewPassword()">حفظ الرمز</button>
+      <button class="btn btn-gray" onclick="closeChangePassModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <header>
+    <div class="header-top">
+      <h1>🕌 استوديو تلاوة القرآن الكريم الاحترافي</h1>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-gray btn-sm" onclick="openChangePassModal()">🔑 تغيير الرقم السري</button>
+        <button class="btn btn-red btn-sm" onclick="lockSite()">🔒 قفل</button>
+      </div>
+    </div>
+    <p>اقرأ من المصحف مباشرة • سجل صوتك • عدّل الصدى والمؤثرات لحظياً • احفظ تلاوتك</p>
+  </header>
+
+  <!-- 1. المصحف -->
+  <div class="card">
+    <h3>
+      <span>📖 المصحف الشريف</span>
+      <span style="font-size:13px; color:#82e0aa;" id="surahStatus">متصل بالمصحف</span>
+    </h3>
+    <div class="quran-controls">
+      <select id="surahSelect" onchange="loadSurah(this.value)">
+        <option value="1">1. سورة الفاتحة</option>
+      </select>
+      <button class="quran-btn" onclick="changeFontSize(3)">تكبير الخط A+</button>
+      <button class="quran-btn" onclick="changeFontSize(-3)">تصغير الخط A-</button>
+      <button class="quran-btn" id="btnAutoScroll" onclick="toggleAutoScroll()">⬇️ تمرير تلقائي: إيقاف</button>
+    </div>
+    <div id="quranBox">
+      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div id="ayahContainer">
+        الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ <span class="ayah-num">﴿١﴾</span>
+        الرَّحْمَٰنِ الرَّحِيمِ <span class="ayah-num">﴿٢﴾</span>
+        مَالِكِ يَوْمِ الدِّينِ <span class="ayah-num">﴿٣﴾</span>
+        إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ <span class="ayah-num">﴿٤﴾</span>
+        اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ <span class="ayah-num">﴿٥﴾</span>
+        صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ <span class="ayah-num">﴿٦﴾</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. التسجيل -->
+  <div class="card">
+    <h3>🎙️ 1. تسجيل التلاوة</h3>
+    <label style="font-size:14px; display:block; margin-bottom:6px;">اسم التلاوة للحفظ:</label>
+    <input type="text" id="recName" value="تلاوة سورة الفاتحة">
+
+    <div id="timer">00:00</div>
+    <canvas id="visualizer"></canvas>
+    <div id="status">اضغط "بدء التسجيل" واسمح للميكروفون، ثم اقرأ من المصحف</div>
+
+    <div class="row">
+      <button class="btn btn-red" id="btnStart">🔴 بدء التسجيل</button>
+      <button class="btn btn-gray" id="btnStop" disabled>⏹️ إيقاف التسجيل</button>
+    </div>
+
+    <div style="margin-top: 14px; border-top: 1px solid #245c47; padding-top: 10px;">
+      <label style="font-size:14px; color:#a9dfbf;">أو اختر مقطع صوتي للتعديل عليه:</label>
+      <input type="file" id="fileUpload" accept="audio/*" style="margin-top:6px;">
+    </div>
+  </div>
+
+  <!-- 3. المشغل -->
+  <div class="card">
+    <h3>⏯️ 2. الاستماع والتحكم بالتشغيل</h3>
+    <div class="player-box">
+      <div class="time-row">
+        <span id="currentTimeTxt">00:00</span>
+        <span id="totalTimeTxt">00:00</span>
+      </div>
+      <input type="range" id="seekBar" min="0" max="100" step="0.05" value="0" disabled>
+      <div class="transport-btns">
+        <button class="btn btn-gray" id="btnBack5" disabled>⏪ رجوع 5 ثواني</button>
+        <button class="btn btn-green" id="btnPlayPause" disabled>▶️ تشغيل</button>
+        <button class="btn btn-gray" id="btnStopPlay" disabled>⏹️ إيقاف</button>
+        <button class="btn btn-gray" id="btnFwd5" disabled>⏩ تقديم 5 ثواني</button>
+      </div>
+    </div>
+    <div class="row" style="align-items: center;">
+      <div style="flex:1;">
+        <label style="font-size:14px;">سرعة التلاوة:</label>
+        <select id="playRate" onchange="updatePlaybackRate()">
+          <option value="0.75">0.75x (بطيء للتدبر)</option>
+          <option value="1" selected>1.0x (طبيعي)</option>
+          <option value="1.25">1.25x (سريع للمراجعة)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. الصدى -->
+  <div class="card">
+    <h3>🎚️ 3. الصدى وتحسين الصوت المباشر</h3>
+    <div class="preset-row">
+      <button class="preset-btn active" onclick="setPreset('haram', this)">🕋 صدى الحرم المكي</button>
+      <button class="preset-btn" onclick="setPreset('masjid', this)">🕌 مسجد كبير</button>
+      <button class="preset-btn" onclick="setPreset('studio', this)">🎙️ استوديو دافئ</button>
+      <button class="preset-btn" onclick="setPreset('clean', this)">🎧 صوت طبيعي صافي</button>
+    </div>
+
+    <div class="sliders-grid">
+      <div class="slider-item">
+        <label><span>صدى المسجد (Reverb)</span><span class="val" id="vReverb">65%</span></label>
+        <input type="range" id="reverb" min="0" max="1.2" step="0.02" value="0.65">
+      </div>
+      <div class="slider-item">
+        <label><span>قوة تردد الصدى (Echo)</span><span class="val" id="vEchoMix">35%</span></label>
+        <input type="range" id="echoMix" min="0" max="0.9" step="0.02" value="0.35">
+      </div>
+      <div class="slider-item">
+        <label><span>سرعة تكرار الصدى</span><span class="val" id="vEchoTime">0.30 ث</span></label>
+        <input type="range" id="echoTime" min="0.08" max="0.6" step="0.01" value="0.30">
+      </div>
+      <div class="slider-item">
+        <label><span>امتداد الصدى (Feedback)</span><span class="val" id="vEchoFb">40%</span></label>
+        <input type="range" id="echoFb" min="0" max="0.75" step="0.02" value="0.40">
+      </div>
+      <div class="slider-item">
+        <label><span>فخامة وعمق الصوت (Bass)</span><span class="val" id="vBass">+5 dB</span></label>
+        <input type="range" id="bass" min="-10" max="15" step="1" value="5">
+      </div>
+      <div class="slider-item">
+        <label><span>صفاء ووضوح الحروف (Treble)</span><span class="val" id="vTreble">+5 dB</span></label>
+        <input type="range" id="treble" min="-10" max="15" step="1" value="5">
+      </div>
+      <div class="slider-item">
+        <label><span>قوة الصوت العام (Volume)</span><span class="val" id="vVol">120%</span></label>
+        <input type="range" id="volume" min="0.2" max="2.5" step="0.05" value="1.2">
+      </div>
+      <div class="slider-item" style="display:flex; align-items:center; gap:10px;">
+        <input type="checkbox" id="noiseRed" checked style="width:22px; height:22px;" onchange="updateLiveEffects()">
+        <label for="noiseRed" style="margin:0; cursor:pointer;">تنقية الهواء والضجيج تلقائياً</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. القص والحفظ -->
+  <div class="card">
+    <h3>✂️ 4. قص وحفظ التلاوة</h3>
+    <div class="row">
+      <div style="flex:1">
+        <label style="font-size:14px;">قص البداية (بالثانية):</label>
+        <input type="number" id="trimStart" value="0" min="0" step="0.5">
+      </div>
+      <div style="flex:1">
+        <label style="font-size:14px;">قص النهاية (بالثانية):</label>
+        <input type="number" id="trimEnd" value="0" min="0" step="0.5">
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-gray" id="btnTrim" disabled>✂️ قص المقطع</button>
+      <button class="btn btn-gray" id="btnReset" disabled>↩️ استرجاع الأصلي</button>
+    </div>
+    <div style="margin-top:15px;">
+      <button class="btn btn-gold" id="btnExport" style="width:100%; font-size:18px; padding:15px;" disabled>
+        💾 حفظ وتحميل التلاوة مع الصدى (WAV)
+      </button>
+    </div>
+  </div>
+
+  <!-- 6. قائمة التسجيلات -->
+  <div class="card">
+    <h3>📥 5. التلاوات الجاهزة للتحميل</h3>
+    <div id="recordingsList">
+      <small style="color:#82e0aa;">ستظهر تسجيلاتك المحفوظة هنا للتحميل.</small>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ==========================================
+   نظام القفل والرقم السري
+========================================== */
+function getSavedPassword() {
+  return localStorage.getItem('quran_studio_pin') || '1234';
+}
+
+function unlockSite() {
+  const entered = $('pinInput').value.trim();
+  const correct = getSavedPassword();
+  if(entered === correct) {
+    $('lockScreen').style.display = 'none';
+    $('lockError').textContent = '';
+    $('pinInput').value = '';
+  } else {
+    $('lockError').textContent = '❌ الرقم السري غير صحيح، حاول مرة أخرى';
+    $('pinInput').value = '';
+  }
+}
+
+// الدخول بضغط Enter
+$('pinInput').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') unlockSite();
+});
+
+function lockSite() {
+  $('lockScreen').style.display = 'flex';
+  stopPlayback();
+}
+
+function openChangePassModal() {
+  $('changePassModal').style.display = 'flex';
+  $('oldPinInput').value = '';
+  $('newPinInput').value = '';
+  $('changePassMsg').textContent = '';
+}
+
+function closeChangePassModal() {
+  $('changePassModal').style.display = 'none';
+}
+
+function saveNewPassword() {
+  const oldPin = $('oldPinInput').value.trim();
+  const newPin = $('newPinInput').value.trim();
+  const currentPin = getSavedPassword();
+
+  if(oldPin !== currentPin) {
+    $('changePassMsg').style.color = '#e74c3c';
+    $('changePassMsg').textContent = 'الرقم الحالي غير صحيح!';
+    return;
+  }
+  if(newPin.length < 3) {
+    $('changePassMsg').style.color = '#e74c3c';
+    $('changePassMsg').textContent = 'الرقم الجديد يجب أن يكون 3 أرقام أو أكثر!';
+    return;
+  }
+
+  localStorage.setItem('quran_studio_pin', newPin);
+  $('changePassMsg').style.color = '#2ecc71';
+  $('changePassMsg').textContent = '✅ تم تغيير الرقم السري بنجاح!';
+  setTimeout(() => {
+    closeChangePassModal();
+  }, 1200);
+}
+
+/* ==========================================
+   المصحف الشريف
+========================================== */
+let quranFontSize = 26;
+let scrollInterval = null;
+
+async function initQuran() {
+  try {
+    const res = await fetch('https://api.alquran.cloud/v1/surah');
+    const data = await res.json();
+    if(data.code === 200) {
+      const select = $('surahSelect');
+      select.innerHTML = '';
+      data.data.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.number;
+        opt.textContent = `${s.number}. ${s.name} (${s.ayahs || s.numberOfAyahs} آية)`;
+        select.appendChild(opt);
+      });
+      $('surahStatus').textContent = '✅ المصحف الكامل جاهز (114 سورة)';
+    }
+  } catch(e) {
+    $('surahStatus').textContent = 'وضع عدم الاتصال (الفاتحة متاحة)';
+  }
+}
+
+async function loadSurah(num) {
+  $('ayahContainer').innerHTML = '⏳ جاري تحميل آيات السورة الكريمة...';
+  try {
+    const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}`);
+    const data = await res.json();
+    if(data.code === 200) {
+      const surah = data.data;
+      $('recName').value = `تلاوة ${surah.name}`;
+      let html = '';
+      surah.ayahs.forEach(a => {
+        let txt = a.text;
+        if(num != 1 && a.numberInSurah === 1) {
+          txt = txt.replace('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', '').trim();
+        }
+        html += `${txt} <span class="ayah-num">﴿${a.numberInSurah.toLocaleString('ar-EG')}﴾</span> `;
+      });
+      $('ayahContainer').innerHTML = html;
+      $('quranBox').scrollTop = 0;
+    }
+  } catch(e) {
+    $('ayahContainer').innerHTML = 'تعذر تحميل السورة، تأكد من الاتصال بالإنترنت.';
+  }
+}
+
+function changeFontSize(delta) {
+  quranFontSize = Math.max(18, Math.min(48, quranFontSize + delta));
+  $('quranBox').style.fontSize = quranFontSize + 'px';
+}
+
+function toggleAutoScroll() {
+  if(scrollInterval) {
+    clearInterval(scrollInterval);
+    scrollInterval = null;
+    $('btnAutoScroll').textContent = '⬇️ تمرير تلقائي: إيقاف';
+  } else {
+    scrollInterval = setInterval(() => {
+      $('quranBox').scrollTop += 1;
+    }, 70);
+    $('btnAutoScroll').textContent = '⬇️ تمرير تلقائي: يعمل الآن';
+  }
+}
+initQuran();
+
+/* ==========================================
+   محرك الصوت والصدى المباشر
+========================================== */
+let audioCtx = null;
+let micStream = null, mediaRecorder = null, chunks = [];
+let originalBuffer = null, currentBuffer = null;
+let liveNodes = null, playbackSource = null, analyser = null, animId = null;
+let isPlaying = false, playStartTime = 0, playOffset = 0, progressTimer = null;
+let recSec = 0, recTimer = null;
+
+const canvas = $('visualizer'), ctx2d = canvas.getContext('2d');
+canvas.width = 800; canvas.height = 160;
+
+async function ensureCtx() {
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') await audioCtx.resume();
+  if(!liveNodes) setupLiveEffectGraph();
+}
+
+function createMasjidImpulse(context, duration = 3.2, decay = 2.4) {
+  const rate = context.sampleRate;
+  const length = Math.floor(rate * duration);
+  const impulse = context.createBuffer(2, length, rate);
+  for(let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    for(let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+    }
+  }
+  return impulse;
+}
+
+function setupLiveEffectGraph() {
+  const input = audioCtx.createGain();
+  const hpFilter = audioCtx.createBiquadFilter(); hpFilter.type = 'highpass';
+  const bassFilter = audioCtx.createBiquadFilter(); bassFilter.type = 'lowshelf'; bassFilter.frequency.value = 200;
+  const trebleFilter = audioCtx.createBiquadFilter(); trebleFilter.type = 'highshelf'; trebleFilter.frequency.value = 3000;
+
+  const compressor = audioCtx.createDynamicsCompressor();
+  compressor.threshold.value = -20; compressor.ratio.value = 4;
+  compressor.attack.value = 0.005; compressor.release.value = 0.25;
+
+  const delayNode = audioCtx.createDelay(2.0);
+  const feedbackGain = audioCtx.createGain();
+  const echoWetGain = audioCtx.createGain();
+
+  const convolver = audioCtx.createConvolver();
+  convolver.buffer = createMasjidImpulse(audioCtx, 3.2, 2.3);
+  const reverbWetGain = audioCtx.createGain();
+
+  const masterGain = audioCtx.createGain();
+  analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048;
+
+  input.connect(hpFilter);
+  hpFilter.connect(bassFilter);
+  bassFilter.connect(trebleFilter);
+  trebleFilter.connect(compressor);
+
+  compressor.connect(masterGain);
+  compressor.connect(delayNode);
+  delayNode.connect(feedbackGain);
+  feedbackGain.connect(delayNode);
+  delayNode.connect(echoWetGain);
+  echoWetGain.connect(masterGain);
+
+  compressor.connect(convolver);
+  convolver.connect(reverbWetGain);
+  reverbWetGain.connect(masterGain);
+
+  masterGain.connect(analyser);
+  analyser.connect(audioCtx.destination);
+
+  liveNodes = { input, hpFilter, bassFilter, trebleFilter, delayNode, feedbackGain, echoWetGain, reverbWetGain, masterGain };
+  updateLiveEffects();
+}
+
+function getParams() {
+  return {
+    reverb: parseFloat($('reverb').value),
+    echoMix: parseFloat($('echoMix').value),
+    echoTime: parseFloat($('echoTime').value),
+    echoFb: parseFloat($('echoFb').value),
+    bass: parseFloat($('bass').value),
+    treble: parseFloat($('treble').value),
+    volume: parseFloat($('volume').value),
+    noise: $('noiseRed').checked
+  };
+}
+
+function updateLiveEffects() {
+  const p = getParams();
+  $('vReverb').textContent = Math.round(p.reverb * 100) + '%';
+  $('vEchoMix').textContent = Math.round(p.echoMix * 100) + '%';
+  $('vEchoTime').textContent = p.echoTime.toFixed(2) + ' ث';
+  $('vEchoFb').textContent = Math.round(p.echoFb * 100) + '%';
+  $('vBass').textContent = (p.bass >= 0 ? '+' : '') + p.bass + ' dB';
+  $('vTreble').textContent = (p.treble >= 0 ? '+' : '') + p.treble + ' dB';
+  $('vVol').textContent = Math.round(p.volume * 100) + '%';
+
+  if(liveNodes && audioCtx) {
+    const now = audioCtx.currentTime;
+    liveNodes.hpFilter.frequency.setTargetAtTime(p.noise ? 90 : 30, now, 0.02);
+    liveNodes.bassFilter.gain.setTargetAtTime(p.bass, now, 0.02);
+    liveNodes.trebleFilter.gain.setTargetAtTime(p.treble, now, 0.02);
+    liveNodes.delayNode.delayTime.setTargetAtTime(p.echoTime, now, 0.02);
+    liveNodes.feedbackGain.gain.setTargetAtTime(p.echoFb, now, 0.02);
+    liveNodes.echoWetGain.gain.setTargetAtTime(p.echoMix, now, 0.02);
+    liveNodes.reverbWetGain.gain.setTargetAtTime(p.reverb, now, 0.02);
+    liveNodes.masterGain.gain.setTargetAtTime(p.volume, now, 0.02);
+  }
+}
+
+['reverb','echoMix','echoTime','echoFb','bass','treble','volume'].forEach(id => {
+  $(id).addEventListener('input', updateLiveEffects);
+});
+
+function setPreset(type, btn) {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+
+  if(type === 'haram') {
+    $('reverb').value = 0.75; $('echoMix').value = 0.40; $('echoTime').value = 0.32;
+    $('echoFb').value = 0.45; $('bass').value = 5; $('treble').value = 6; $('volume').value = 1.25;
+  } else if(type === 'masjid') {
+    $('reverb').value = 0.50; $('echoMix').value = 0.25; $('echoTime').value = 0.24;
+    $('echoFb').value = 0.30; $('bass').value = 4; $('treble').value = 4; $('volume').value = 1.2;
+  } else if(type === 'studio') {
+    $('reverb').value = 0.25; $('echoMix').value = 0.12; $('echoTime').value = 0.18;
+    $('echoFb').value = 0.20; $('bass').value = 6; $('treble').value = 5; $('volume').value = 1.2;
+  } else if(type === 'clean') {
+    $('reverb').value = 0; $('echoMix').value = 0; $('echoTime').value = 0.2;
+    $('echoFb').value = 0; $('bass').value = 2; $('treble').value = 3; $('volume').value = 1.1;
+  }
+  updateLiveEffects();
+  $('status').textContent = '✨ تم تطبيق المؤثر الصوتي فوراً!';
+}
+
+/* ==========================================
+   التسجيل والتشغيل
+========================================== */
+$('btnStart').onclick = async () => {
+  try {
+    stopPlayback();
+    await ensureCtx();
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    chunks = [];
+    mediaRecorder = new MediaRecorder(micStream);
+    mediaRecorder.ondataavailable = e => { if(e.data.size > 0) chunks.push(e.data); };
+    mediaRecorder.onstop = processRecording;
+    mediaRecorder.start();
+
+    const micSource = audioCtx.createMediaStreamSource(micStream);
+    const recAnalyser = audioCtx.createAnalyser();
+    recAnalyser.fftSize = 2048;
+    micSource.connect(recAnalyser);
+    drawLiveVisualizer(recAnalyser);
+
+    recSec = 0; $('timer').textContent = '00:00';
+    recTimer = setInterval(() => {
+      recSec++;
+      $('timer').textContent = formatTime(recSec);
+    }, 1000);
+
+    $('btnStart').disabled = true;
+    $('btnStop').disabled = false;
+    $('status').textContent = '🔴 جاري التسجيل... اقرأ الآن من المصحف';
+  } catch(e) {
+    alert('تعذر الوصول للمايك! تأكد من إعطاء الصلاحية للمتصفح.');
+  }
+};
+
+$('btnStop').onclick = () => {
+  if(mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  if(micStream) micStream.getTracks().forEach(t => t.stop());
+  clearInterval(recTimer);
+  cancelAnimationFrame(animId);
+  $('btnStart').disabled = false;
+  $('btnStop').disabled = true;
+  $('status').textContent = '⏳ جاري معالجة الصوت...';
+};
+
+async function processRecording() {
+  try {
+    const blob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+    const ab = await blob.arrayBuffer();
+    originalBuffer = await audioCtx.decodeAudioData(ab.slice(0));
+    currentBuffer = originalBuffer;
+    onAudioReady();
+    $('status').textContent = '✅ تم التسجيل بنجاح! اضغط "تشغيل" للاستماع مع صدى المسجد';
+  } catch(e) {
+    $('status').textContent = '❌ حدث خطأ، جرب مرة أخرى.';
+  }
+}
+
+$('fileUpload').onchange = async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  stopPlayback();
+  await ensureCtx();
+  const ab = await file.arrayBuffer();
+  originalBuffer = await audioCtx.decodeAudioData(ab);
+  currentBuffer = originalBuffer;
+  onAudioReady();
+  $('status').textContent = '✅ تم رفع الملف الصوتي!';
+};
+
+function onAudioReady() {
+  playOffset = 0;
+  const dur = currentBuffer.duration;
+  $('seekBar').max = dur;
+  $('seekBar').value = 0;
+  $('seekBar').disabled = false;
+  $('currentTimeTxt').textContent = '00:00';
+  $('totalTimeTxt').textContent = formatTime(dur);
+
+  $('trimStart').value = 0;
+  $('trimEnd').value = dur.toFixed(1);
+
+  $('btnPlayPause').disabled = false;
+  $('btnStopPlay').disabled = false;
+  $('btnBack5').disabled = false;
+  $('btnFwd5').disabled = false;
+  $('btnTrim').disabled = false;
+  $('btnReset').disabled = false;
+  $('btnExport').disabled = false;
+}
+
+function formatTime(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+async function startPlaybackFrom(offsetSec) {
+  if(!currentBuffer) return;
+  await ensureCtx();
+
+  if(playbackSource) {
+    try { playbackSource.onended = null; playbackSource.stop(); } catch(e) {}
+  }
+
+  playOffset = Math.max(0, Math.min(currentBuffer.duration, offsetSec));
+  if(playOffset >= currentBuffer.duration) playOffset = 0;
+
+  playbackSource = audioCtx.createBufferSource();
+  playbackSource.buffer = currentBuffer;
+  playbackSource.playbackRate.value = parseFloat($('playRate').value);
+
+  playbackSource.connect(liveNodes.input);
+  updateLiveEffects();
+
+  playStartTime = audioCtx.currentTime;
+  playbackSource.start(0, playOffset);
+  isPlaying = true;
+  $('btnPlayPause').innerHTML = '⏸️ إيقاف مؤقت';
+  $('btnPlayPause').className = 'btn btn-blue';
+
+  drawLiveVisualizer(analyser);
+
+  clearInterval(progressTimer);
+  progressTimer = setInterval(() => {
+    if(!isPlaying) return;
+    const elapsed = (audioCtx.currentTime - playStartTime) * parseFloat($('playRate').value);
+    const cur = playOffset + elapsed;
+    if(cur >= currentBuffer.duration) {
+      stopPlayback();
+    } else {
+      $('seekBar').value = cur;
+      $('currentTimeTxt').textContent = formatTime(cur);
+    }
+  }, 80);
+}
+
+function pausePlayback() {
+  if(!isPlaying) return;
+  const elapsed = (audioCtx.currentTime - playStartTime) * parseFloat($('playRate').value);
+  playOffset = Math.min(currentBuffer.duration, playOffset + elapsed);
+  try { playbackSource.onended = null; playbackSource.stop(); } catch(e) {}
+  isPlaying = false;
+  clearInterval(progressTimer);
+  cancelAnimationFrame(animId);
+  $('btnPlayPause').innerHTML = '▶️ استكمال التشغيل';
+  $('btnPlayPause').className = 'btn btn-green';
+}
+
+function stopPlayback() {
+  try { if(playbackSource) { playbackSource.onended = null; playbackSource.stop(); } } catch(e) {}
+  isPlaying = false;
+  playOffset = 0;
+  clearInterval(progressTimer);
+  cancelAnimationFrame(animId);
+  $('seekBar').value = 0;
+  $('currentTimeTxt').textContent = '00:00';
+  $('btnPlayPause').innerHTML = '▶️ تشغيل';
+  $('btnPlayPause').className = 'btn btn-green';
+}
+
+$('btnPlayPause').onclick = () => {
+  if(!currentBuffer) return;
+  if(isPlaying) pausePlayback();
+  else startPlaybackFrom(playOffset);
+};
+
+$('btnStopPlay').onclick = stopPlayback;
+
+$('btnFwd5').onclick = () => {
+  if(!currentBuffer) return;
+  const cur = getCurrentPlaybackTime();
+  seekTo(Math.min(currentBuffer.duration - 0.1, cur + 5));
+};
+
+$('btnBack5').onclick = () => {
+  if(!currentBuffer) return;
+  const cur = getCurrentPlaybackTime();
+  seekTo(Math.max(0, cur - 5));
+};
+
+function getCurrentPlaybackTime() {
+  if(isPlaying) return playOffset + (audioCtx.currentTime - playStartTime) * parseFloat($('playRate').value);
+  return playOffset;
+}
+
+function seekTo(sec) {
+  playOffset = sec;
+  $('seekBar').value = sec;
+  $('currentTimeTxt').textContent = formatTime(sec);
+  if(isPlaying) startPlaybackFrom(sec);
+}
+
+$('seekBar').addEventListener('input', e => seekTo(parseFloat(e.target.value)));
+
+function updatePlaybackRate() {
+  if(isPlaying) startPlaybackFrom(getCurrentPlaybackTime());
+}
+
+/* ==========================================
+   القص والحفظ
+========================================== */
+$('btnTrim').onclick = () => {
+  if(!currentBuffer) return;
+  stopPlayback();
+  let s = parseFloat($('trimStart').value) || 0;
+  let e = parseFloat($('trimEnd').value) || currentBuffer.duration;
+  if(s < 0) s = 0;
+  if(e > currentBuffer.duration) e = currentBuffer.duration;
+  if(s >= e) { alert('وقت البداية يجب أن يكون أقل من النهاية'); return; }
+
+  const sr = currentBuffer.sampleRate;
+  const ch = currentBuffer.numberOfChannels;
+  const sS = Math.floor(s * sr), eS = Math.floor(e * sr), len = eS - sS;
+
+  const newBuff = audioCtx.createBuffer(ch, len, sr);
+  for(let c = 0; c < ch; c++) {
+    const oD = currentBuffer.getChannelData(c), nD = newBuff.getChannelData(c);
+    for(let i = 0; i < len; i++) nD[i] = oD[sS + i];
+  }
+  currentBuffer = newBuff;
+  onAudioReady();
+  $('status').textContent = '✂️ تم القص بنجاح!';
+};
+
+$('btnReset').onclick = () => {
+  if(!originalBuffer) return;
+  stopPlayback();
+  currentBuffer = originalBuffer;
+  onAudioReady();
+  $('status').textContent = '↩️ تمت استعادة التسجيل الأصلي.';
+};
+
+$('btnExport').onclick = async () => {
+  if(!currentBuffer) return;
+  $('status').textContent = '⏳ جاري دمج الصدى وحفظ الملف...';
+  await ensureCtx();
+
+  const p = getParams();
+  const sr = currentBuffer.sampleRate;
+  const tail = (p.reverb > 0 || p.echoMix > 0) ? 2.5 : 0.2;
+  const totalDuration = currentBuffer.duration + tail;
+
+  const offCtx = new OfflineAudioContext(2, Math.ceil(sr * totalDuration), sr);
+  const src = offCtx.createBufferSource();
+  src.buffer = currentBuffer;
+
+  const hp = offCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = p.noise ? 90 : 30;
+  const bassF = offCtx.createBiquadFilter(); bassF.type = 'lowshelf'; bassF.frequency.value = 200; bassF.gain.value = p.bass;
+  const trebF = offCtx.createBiquadFilter(); trebF.type = 'highshelf'; trebF.frequency.value = 3000; trebF.gain.value = p.treble;
+  const comp = offCtx.createDynamicsCompressor();
+  comp.threshold.value = -20; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.25;
+
+  const delay = offCtx.createDelay(2.0); delay.delayTime.value = p.echoTime;
+  const fb = offCtx.createGain(); fb.gain.value = p.echoFb;
+  const eGain = offCtx.createGain(); eGain.gain.value = p.echoMix;
+
+  const conv = offCtx.createConvolver(); conv.buffer = createMasjidImpulse(offCtx, 3.2, 2.3);
+  const rGain = offCtx.createGain(); rGain.gain.value = p.reverb;
+  const master = offCtx.createGain(); master.gain.value = p.volume;
+
+  src.connect(hp); hp.connect(bassF); bassF.connect(trebF); trebF.connect(comp);
+  comp.connect(master);
+  comp.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(eGain); eGain.connect(master);
+  comp.connect(conv); conv.connect(rGain); rGain.connect(master);
+  master.connect(offCtx.destination);
+  src.start(0);
+
+  const rendered = await offCtx.startRendering();
+  const wavBlob = bufferToWav(rendered);
+  const url = URL.createObjectURL(wavBlob);
+  const name = ($('recName').value || 'تلاوة') + '.wav';
+
+  addSavedRecording(name, url);
+  $('status').textContent = '✅ تم الحفظ بنجاح! حمل تلاوتك بالأسفل.';
+};
+
+function bufferToWav(buff) {
+  const nCh = buff.numberOfChannels, sr = buff.sampleRate, len = buff.length * nCh * 2 + 44;
+  const buf = new ArrayBuffer(len), view = new DataView(buf);
+  const ws = (o, s) => { for(let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); view.setUint32(4, len - 8, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, nCh, true);
+  view.setUint32(24, sr, true); view.setUint32(28, sr * nCh * 2, true); view.setUint16(32, nCh * 2, true);
+  view.setUint16(34, 16, true); ws(36, 'data'); view.setUint32(40, len - 44, true);
+  let off = 44;
+  const chs = []; for(let c = 0; c < nCh; c++) chs.push(buff.getChannelData(c));
+  for(let i = 0; i < buff.length; i++) {
+    for(let c = 0; c < nCh; c++) {
+      let s = Math.max(-1, Math.min(1, chs[c][i]));
+      view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      off += 2;
+    }
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+function addSavedRecording(name, url) {
+  const list = $('recordingsList');
+  if(list.querySelector('small')) list.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'rec-item';
+  div.innerHTML = `
+    <div style="font-weight:bold; color:var(--gold-light); margin-bottom:6px;">🕌 ${name}</div>
+    <audio controls src="${url}"></audio>
+    <a class="download-link" href="${url}" download="${name}">⬇️ تحميل المقطع WAV</a>
+  `;
+  list.prepend(div);
+}
+
+function drawLiveVisualizer(targetAnalyser) {
+  cancelAnimationFrame(animId);
+  const w = canvas.width, h = canvas.height;
+  const data = new Uint8Array(targetAnalyser.fftSize);
+  const loop = () => {
+    animId = requestAnimationFrame(loop);
+    targetAnalyser.getByteTimeDomainData(data);
+    ctx2d.fillStyle = '#040d0a'; ctx2d.fillRect(0, 0, w, h);
+    ctx2d.lineWidth = 3; ctx2d.strokeStyle = '#d4af37'; ctx2d.beginPath();
+    const slice = w / data.length; let x = 0;
+    for(let i = 0; i < data.length; i++) {
+      const v = data[i] / 128.0, y = (v * h) / 2;
+      if(i === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+      x += slice;
+    }
+    ctx2d.stroke();
+  };
+  loop();
+}
+</script>
+</body>
+</html>
